@@ -9,7 +9,10 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -37,8 +40,17 @@ import lombok.Setter;
 @Setter
 @Builder
 @NoArgsConstructor
-@AllArgsConstructor
+    @AllArgsConstructor
 public class Projekt {
+    @JsonCreator
+    public Projekt(@JsonProperty("projektId") Integer projektId) {
+        this.projektId = projektId;
+    }
+
+    public Projekt(String projektId) {
+        this.projektId = Integer.valueOf(projektId);
+    }
+
     @Id
     @GeneratedValue
     @Column(name = "projekt_id") //tylko jeżeli nazwa kolumny w bazie danych ma być inna od nazwy zmiennej
@@ -79,5 +91,7 @@ public class Projekt {
     @JoinTable(name = "projekt_student",
                joinColumns = {@JoinColumn(name = "projekt_id")},
                inverseJoinColumns = {@JoinColumn(name = "student_id")})
+    @JsonIgnoreProperties({"projekty"})
+    @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     private Set<Student> studenci;
 }

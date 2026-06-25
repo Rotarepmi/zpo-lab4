@@ -2,6 +2,9 @@ package com.project.model;
 
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -27,8 +30,17 @@ import lombok.Setter;
 @Setter
 @Builder
 @NoArgsConstructor
-@AllArgsConstructor
+    @AllArgsConstructor
 public class Student {
+    @JsonCreator
+    public Student(@JsonProperty("studentId") Integer studentId) {
+        this.studentId = studentId;
+    }
+
+    public Student(String studentId) {
+        this.studentId = Integer.valueOf(studentId);
+    }
+
     @Id
     @GeneratedValue
     @Column(name = "student_id")
@@ -65,5 +77,6 @@ public class Student {
     private Boolean stacjonarny;
 
     @ManyToMany(mappedBy = "studenci")
+    @JsonIgnoreProperties({"studenci"})
     private Set<Projekt> projekty;
 }
